@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YBB Translink, Inc. — Freight that finds its line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101B2D;
+    --steel:#1B2F4B;
+    --paper:#F3F1EA;
+    --paper-dim:#E8E4D8;
+    --amber:#E2954D;
+    --teal:#4C8C86;
+    --line:#C9C2B3;
+    --line-dark:rgba(243,241,234,0.16);
+    --display: 'Oswald', sans-serif;
+    --body: 'Public Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--body);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img,svg{display:block; max-width:100%;}
+  :focus-visible{outline:2px solid var(--amber); outline-offset:3px;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--teal);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:""; width:22px; height:1px; background:var(--teal); display:inline-block;}
+  h1,h2,h3{font-family:var(--display); font-weight:600; letter-spacing:0.01em; text-transform:uppercase; line-height:1.05;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(16,27,45,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-dark);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px; max-width:1180px; margin:0 auto;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--display); color:var(--paper);
+    font-size:18px; letter-spacing:0.04em; text-transform:uppercase;
+  }
+  .logo .mark{
+    width:30px; height:30px; flex:none;
+  }
+  .logo .sub{
+    font-family:var(--mono); font-size:10px; letter-spacing:0.12em;
+    color:var(--teal); text-transform:uppercase; display:block; margin-top:2px;
+  }
+  nav.links{display:flex; align-items:center; gap:34px;}
+  nav.links a{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--paper); text-decoration:none;
+    opacity:0.75; transition:opacity 0.2s ease;
+  }
+  nav.links a:hover{opacity:1;}
+  .btn{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+    padding:11px 20px; border-radius:2px; text-decoration:none; display:inline-block;
+    border:1px solid transparent; cursor:pointer; transition:all 0.2s ease;
+  }
+  .btn-primary{background:var(--amber); color:var(--ink); font-weight:600;}
+  .btn-primary:hover{background:#eea765;}
+  .btn-ghost{border-color:var(--line-dark); color:var(--paper);}
+  .btn-ghost:hover{border-color:var(--paper);}
+  .menu-toggle{display:none; background:none; border:none; color:var(--paper); font-size:22px; cursor:pointer;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:var(--ink); color:var(--paper);
+    padding:168px 0 0 0; position:relative; overflow:hidden;
+  }
+  .hero .wrap{position:relative; z-index:2;}
+  .hero-grid{
+    display:grid; grid-template-columns:1.15fr 0.85fr; gap:60px; align-items:end;
+    padding-bottom:64px;
+  }
+  .hero h1{
+    font-size:clamp(40px,6vw,74px);
+    margin:18px 0 26px 0;
+  }
+  .hero h1 em{font-style:normal; color:var(--amber);}
+  .hero p.lede{
+    font-size:17px; color:#C9CEDA; max-width:46ch; margin-bottom:32px;
+  }
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap;}
+  .hero-manifest{
+    font-family:var(--mono); font-size:12px; color:#8FA3BE;
+    border-left:1px solid var(--line-dark); padding-left:22px;
+  }
+  .hero-manifest div{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--line-dark);}
+  .hero-manifest div:last-child{border-bottom:none;}
+  .hero-manifest span:last-child{color:var(--paper);}
+
+  /* route strip */
+  .route-strip{
+    border-top:1px solid var(--line-dark);
+    padding:26px 0 30px 0;
+  }
+  .route-strip svg{width:100%; height:auto; display:block;}
+  .route-node-label{
+    font-family:var(--mono); font-size:10.5px; fill:#8FA3BE; letter-spacing:0.05em;
+  }
+  .route-node-label.active{fill:var(--amber);}
+  .route-line{
+    fill:none; stroke:#33455F; stroke-width:1.4;
+  }
+  .route-line.draw{
+    stroke:var(--teal); stroke-dasharray:6 620; stroke-dashoffset:0;
+    animation:draw 7s linear infinite;
+  }
+  @keyframes draw{
+    0%{stroke-dashoffset:0;}
+    100%{stroke-dashoffset:-626;}
+  }
+  .route-dot{fill:var(--amber);}
+  .route-dot.dim{fill:#4A5C77;}
+
+  /* ---------- STATS ---------- */
+  .stats{
+    background:var(--paper-dim); border-bottom:1px solid var(--line); border-top:1px solid var(--line);
+  }
+  .stats .wrap{
+    display:grid; grid-template-columns:repeat(4,1fr);
+  }
+  .stat{
+    padding:30px 24px; border-left:1px solid var(--line);
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .stat:first-child{border-left:none;}
+  .stat .num{font-family:var(--mono); font-size:30px; font-weight:500; color:var(--ink);}
+  .stat .label{font-family:var(--mono); font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:#6B6656;}
+
+  /* ---------- SERVICES ---------- */
+  .section{padding:104px 0;}
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+    margin-bottom:52px; flex-wrap:wrap;
+  }
+  .section-head h2{font-size:clamp(28px,3.6vw,40px);}
+  .section-head p{max-width:38ch; color:#5B5648; font-size:15px;}
+
+  .service-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line);
+  }
+  .service-card{
+    background:var(--paper); padding:32px 28px; min-height:230px;
+    display:flex; flex-direction:column; gap:16px;
+    transition:background 0.25s ease;
+  }
+  .service-card:hover{background:#EDEADF;}
+  .service-card .icon{width:34px; height:34px; color:var(--teal);}
+  .service-card .icon svg{stroke:var(--teal); fill:none; stroke-width:1.6;}
+  .service-card h3{font-size:17px; text-transform:none; letter-spacing:0.01em;}
+  .service-card p{font-size:13.5px; color:#5B5648;}
+  .service-card .tag{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:0.08em; color:var(--amber);
+    text-transform:uppercase; margin-top:auto;
+  }
+
+  /* ---------- NETWORK (signature) ---------- */
+  .network{background:var(--ink); color:var(--paper);}
+  .network .eyebrow{color:var(--amber);}
+  .network .eyebrow::before{background:var(--amber);}
+  .network .section-head p{color:#AEB8C9;}
+  .map-frame{
+    border:1px solid var(--line-dark); padding:26px; margin-top:8px;
+  }
+  .map-frame svg{width:100%; height:auto;}
+  .map-caption{
+    display:flex; justify-content:space-between; margin-top:18px;
+    font-family:var(--mono); font-size:11px; color:#8FA3BE; letter-spacing:0.04em;
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{
+    display:grid; grid-template-columns:1.2fr 0.8fr; gap:70px;
+  }
+  .about-grid h2{font-size:clamp(26px,3.2vw,36px); margin-bottom:22px;}
+  .about-grid p{color:#4A4638; font-size:15.5px; margin-bottom:16px; max-width:56ch;}
+  .facts{border-top:1px solid var(--line);}
+  .facts div{
+    display:flex; justify-content:space-between; padding:16px 0;
+    border-bottom:1px solid var(--line); font-size:13.5px;
+  }
+  .facts span:first-child{font-family:var(--mono); color:#6B6656; letter-spacing:0.04em; text-transform:uppercase; font-size:11px;}
+  .facts span:last-child{font-weight:600;}
+
+  /* ---------- CONTACT ---------- */
+  .contact{background:var(--steel); color:var(--paper);}
+  .contact .section-head h2{color:var(--paper);}
+  .contact .section-head p{color:#B7C0D1;}
+  .contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px;}
+  .field{margin-bottom:18px;}
+  .field label{
+    display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:0.08em;
+    text-transform:uppercase; color:#9CA9BE; margin-bottom:8px;
+  }
+  .field input, .field textarea{
+    width:100%; background:transparent; border:none; border-bottom:1px solid var(--line-dark);
+    color:var(--paper); font-family:var(--body); font-size:14.5px; padding:9px 2px;
+  }
+  .field input:focus, .field textarea:focus{outline:none; border-bottom-color:var(--amber);}
+  .field textarea{resize:vertical; min-height:70px;}
+  .contact-info{border-left:1px solid var(--line-dark); padding-left:44px;}
+  .contact-info .row{margin-bottom:26px;}
+  .contact-info .row .k{font-family:var(--mono); font-size:10.5px; color:var(--teal); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:6px;}
+  .contact-info .row .v{font-size:15px;}
+  .contact-info .row .v a{text-decoration:none; border-bottom:1px solid var(--line-dark);}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink); color:#8FA3BE; padding:40px 0;}
+  .footer-row{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.04em;
+  }
+  .footer-row a{text-decoration:none; opacity:0.8;}
+  .footer-row a:hover{opacity:1;}
+  .footer-links{display:flex; gap:22px;}
+
+  @media (max-width: 880px){
+    .nav{padding:16px 20px;}
+    nav.links{position:fixed; top:64px; left:0; right:0; background:var(--ink);
+      flex-direction:column; align-items:flex-start; padding:20px; gap:18px;
+      transform:translateY(-140%); transition:transform 0.25s ease; border-bottom:1px solid var(--line-dark);}
+    nav.links.open{transform:translateY(0);}
+    .menu-toggle{display:block;}
+    .hero{padding-top:130px;}
+    .hero-grid{grid-template-columns:1fr; gap:32px;}
+    .hero-manifest{border-left:none; border-top:1px solid var(--line-dark); padding-left:0; padding-top:20px;}
+    .stats .wrap{grid-template-columns:repeat(2,1fr);}
+    .stat:nth-child(3){border-left:none;}
+    .service-grid{grid-template-columns:1fr;}
+    .about-grid, .contact-grid{grid-template-columns:1fr; gap:36px;}
+    .contact-info{border-left:none; padding-left:0; border-top:1px solid var(--line-dark); padding-top:28px;}
+    .section{padding:72px 0;}
+    .wrap{padding:0 20px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .route-line.draw{animation:none; stroke-dasharray:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">
+      <svg class="mark" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 15C2 15 8 6 15 6C22 6 28 15 28 15" stroke="#E2954D" stroke-width="1.6"/>
+        <path d="M2 15C2 15 8 24 15 24C22 24 28 15 28 15" stroke="#4C8C86" stroke-width="1.6"/>
+        <circle cx="2" cy="15" r="2" fill="#F3F1EA"/>
+        <circle cx="28" cy="15" r="2" fill="#F3F1EA"/>
+      </svg>
+      <span>YBB Translink<span class="sub">Global Freight Network</span></span>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <nav class="links" id="navLinks">
+      <a href="#services">Services</a>
+      <a href="#network">Network</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="#contact" class="btn btn-primary">Get a Quote</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Ocean · Air · Ground · Since 2009</div>
+        <h1>Every shipment<br>finds its <em>line.</em></h1>
+        <p class="lede">YBB Translink, Inc. plans and moves freight across the Pacific corridor and beyond — booking, customs, and last-mile handled by one team that answers the phone.</p>
+        <div class="hero-cta">
+          <a href="#contact" class="btn btn-primary">Request a Quote</a>
+          <a href="#network" class="btn btn-ghost">View Our Network</a>
+        </div>
+      </div>
+      <div class="hero-manifest">
+        <div><span>ORIGIN</span><span>Shanghai (SHA)</span></div>
+        <div><span>DESTINATION</span><span>Vancouver (YVR)</span></div>
+        <div><span>MODE</span><span>Ocean · FCL</span></div>
+        <div><span>TRANSIT</span><span>13 days</span></div>
+        <div><span>STATUS</span><span>In Transit</span></div>
+      </div>
+    </div>
+
+    <div class="route-strip">
+      <svg viewBox="0 0 1120 90" preserveAspectRatio="none">
+        <path class="route-line" d="M20,45 C220,10 340,80 560,45 C780,10 900,80 1100,45"/>
+        <path class="route-line draw" d="M20,45 C220,10 340,80 560,45 C780,10 900,80 1100,45"/>
+        <circle class="route-dot" cx="20" cy="45" r="4"/>
+        <circle class="route-dot" cx="330" cy="52" r="4"/>
+        <circle class="route-dot" cx="560" cy="45" r="4"/>
+        <circle class="route-dot dim" cx="820" cy="52" r="4"/>
+        <circle class="route-dot" cx="1100" cy="45" r="4"/>
+        <text class="route-node-label active" x="14" y="70">SHA</text>
+        <text class="route-node-label" x="320" y="30">SIN</text>
+        <text class="route-node-label active" x="552" y="70">YVR</text>
+        <text class="route-node-label" x="808" y="30">LAX</text>
+        <text class="route-node-label" x="1088" y="70">RTM</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap">
+    <div class="stat"><span class="num">18</span><span class="label">Regional Offices</span></div>
+    <div class="stat"><span class="num">42</span><span class="label">Countries Served</span></div>
+    <div class="stat"><span class="num">99.2%</span><span class="label">On-Time Delivery</span></div>
+    <div class="stat"><span class="num">24/7</span><span class="label">Live Dispatch</span></div>
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">What We Move</div>
+        <h2>Freight, by every route.</h2>
+      </div>
+      <p>From a single pallet to a full charter, we match the mode to the deadline — and give you one contact for the whole route.</p>
+    </div>
+    <div class="service-grid">
+
+      <div class="service-card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 17h1l1-5h14l1 5h1M5 12l2-6h10l2 6M7 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 20a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg></div>
+        <h3>Ocean Freight</h3>
+        <p>FCL and LCL bookings across trans-Pacific and trans-Atlantic lanes, with container tracking from origin gate to destination yard.</p>
+        <div class="tag">FCL · LCL · Reefer</div>
+      </div>
+
+      <div class="service-card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M2 12l19-8-6 8 6 8-19-8zM2 12h13"/></svg></div>
+        <h3>Air Freight</h3>
+        <p>Charter and consolidated air cargo for time-critical shipments, with priority handling on perishable and high-value goods.</p>
+        <div class="tag">Charter · Consol · Priority</div>
+      </div>
+
+      <div class="service-card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 16V6a1 1 0 011-1h9l4 4v7a1 1 0 01-1 1H4a1 1 0 01-1-1zM16 9h5M6 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></svg></div>
+        <h3>Ground &amp; Rail</h3>
+        <p>Cross-border trucking and intermodal rail for the inland leg, drayage included, from any port of entry to final delivery.</p>
+        <div class="tag">FTL · LTL · Intermodal</div>
+      </div>
+
+      <div class="service-card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg></div>
+        <h3>Warehousing &amp; Fulfillment</h3>
+        <p>Bonded and non-bonded storage near four major ports, with pick, pack, and ship handled directly from our own floor.</p>
+        <div class="tag">Bonded · Pick &amp; Pack</div>
+      </div>
+
+      <div class="service-card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M4 6h16v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6zM4 6l2-3h12l2 3"/></svg></div>
+        <h3>Customs Brokerage</h3>
+        <p>Licensed brokers file your entries and manage compliance, so freight clears without waiting on paperwork.</p>
+        <div class="tag">Entry Filing · Compliance</div>
+      </div>
+
+      <div class="service-card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>Real-Time Tracking</h3>
+        <p>Every shipment on our network is visible on one dashboard — container status, ETAs, and exceptions as they happen.</p>
+        <div class="tag">Live Dashboard · Alerts</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section network" id="network">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Where We Operate</div>
+        <h2>A network built<br>around five hubs.</h2>
+      </div>
+      <p>Owned offices in five hub cities coordinate a wider partner network, so a shipment never changes hands without someone accountable for it.</p>
+    </div>
+
+    <div class="map-frame">
+      <svg viewBox="0 0 1080 360" preserveAspectRatio="xMidYMid meet">
+        <!-- connecting lines -->
+        <path class="route-line" d="M120,90 C260,180 340,260 520,270 C650,278 700,150 860,110 C920,95 960,140 990,120"/>
+        <path class="route-line draw" d="M120,90 C260,180 340,260 520,270 C650,278 700,150 860,110 C920,95 960,140 990,120"/>
+        <path class="route-line" d="M120,90 C220,60 400,60 520,270"/>
+        <path class="route-line" d="M520,270 C620,240 760,60 860,110"/>
+
+        <!-- hub nodes -->
+        <g>
+          <circle class="route-dot" cx="120" cy="90" r="6"/>
+          <text class="route-node-label active" x="90" y="72">VANCOUVER — HQ</text>
+        </g>
+        <g>
+          <circle class="route-dot" cx="520" cy="270" r="6"/>
+          <text class="route-node-label active" x="490" y="298">SINGAPORE</text>
+        </g>
+        <g>
+          <circle class="route-dot" cx="860" cy="110" r="6"/>
+          <text class="route-node-label active" x="830" y="92">SHANGHAI</text>
+        </g>
+        <g>
+          <circle class="route-dot dim" cx="340" cy="260" r="5"/>
+          <text class="route-node-label" x="310" y="288">LOS ANGELES</text>
+        </g>
+        <g>
+          <circle class="route-dot dim" cx="990" cy="120" r="5"/>
+          <text class="route-node-label" x="965" y="102">BUSAN</text>
+        </g>
+      </svg>
+      <div class="map-caption">
+        <span>NETWORK STATUS: ACTIVE</span>
+        <span>5 HUBS · 42 COUNTRIES SERVED</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="about-grid">
+      <div>
+        <div class="eyebrow">About Us</div>
+        <h2>Started at one dock.<br>Still run the same way.</h2>
+        <p>YBB Translink, Inc. began with a single leased berth and a fax machine, booking overflow cargo for shippers larger forwarders wouldn't call back. That habit — picking up the phone ourselves — is still how the company runs.</p>
+        <p>Today the same team plans multi-modal routes for manufacturers, retailers, and distributors who need one point of contact from factory floor to final mile, not a chain of subcontractors.</p>
+      </div>
+      <div class="facts">
+        <div><span>Founded</span><span>2009</span></div>
+        <div><span>Headquarters</span><span>Vancouver, BC</span></div>
+        <div><span>Team</span><span>210+ logistics staff</span></div>
+        <div><span>Focus</span><span>Trans-Pacific &amp; inland freight</span></div>
+        <div><span>Certification</span><span>C-TPAT · FMC Licensed</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section contact" id="contact">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Get In Touch</div>
+        <h2>Tell us what's moving.</h2>
+      </div>
+      <p>Send the shipment details and a routing specialist will reply with a quote within one business day.</p>
+    </div>
+    <div class="contact-grid">
+      <form onsubmit="return false;">
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input id="name" type="text" placeholder="Jordan Lee">
+        </div>
+        <div class="field">
+          <label for="company">Company</label>
+          <input id="company" type="text" placeholder="Company name">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="you@company.com">
+        </div>
+        <div class="field">
+          <label for="details">Shipment Details</label>
+          <textarea id="details" placeholder="Origin, destination, cargo type, and target date"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Request</button>
+      </form>
+      <div class="contact-info">
+        <div class="row">
+          <div class="k">Headquarters</div>
+          <div class="v">1200 Waterfront Way, Suite 400<br>Vancouver, BC, Canada</div>
+        </div>
+        <div class="row">
+          <div class="k">Dispatch Line</div>
+          <div class="v"><a href="tel:+16045550142">+1 (604) 555-0142</a></div>
+        </div>
+        <div class="row">
+          <div class="k">Email</div>
+          <div class="v"><a href="mailto:bookings@ybbtranslink.com">bookings@ybbtranslink.com</a></div>
+        </div>
+        <div class="row">
+          <div class="k">Hours</div>
+          <div class="v">Dispatch desk staffed 24/7<br>Sales &amp; support, Mon–Fri, 7am–6pm PT</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-row">
+    <span>© 2026 YBB TRANSLINK, INC. ALL RIGHTS RESERVED.</span>
+    <div class="footer-links">
+      <a href="#services">Services</a>
+      <a href="#network">Network</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const toggle = document.getElementById('menuToggle');
+  const links = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    links.classList.remove('open');
+    toggle.setAttribute('aria-expanded', false);
+  }));
+</script>
+
+</body>
+</html>
